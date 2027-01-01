@@ -40,6 +40,9 @@ enum class ListOrder(val key: String, val label: String, val short: String) {
         /** The Library's playlists: made or saved, and changed since. */
         val Playlists = listOf(AToZ, ZToA, Added, Modified)
 
+        /** Playlists in Kept: alphabetical, or when they were first kept. */
+        val KeptPlaylists = listOf(AToZ, ZToA, Added)
+
         val Albums = listOf(AToZ, ZToA, Added, Artist)
 
         val Artists = listOf(AToZ, ZToA, Added)

@@ -45,6 +45,7 @@ sealed interface Route {
     /** Offline music as a playlist; with a [path], one of the phone's folders inside it. */
     data class OnThisPhone(val path: String = "") : Route { override val key = "phone:$path" }
     data object Kept : Route { override val key = "kept" }
+    data class KeptPlaylist(val playlist: String) : Route { override val key = "kept-playlist:$playlist" }
 
     /** An album of the phone's songs, or of songs kept from the catalogue. */
     data class OfflineAlbum(val album: String) : Route { override val key = "offline-album:$album" }

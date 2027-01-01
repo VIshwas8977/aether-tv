@@ -103,6 +103,7 @@ class ListOrderTest {
             ListOrder.Songs to ListOrder.Added,
             ListOrder.PhoneSongs to ListOrder.Added,
             ListOrder.Playlists to ListOrder.Added,
+            ListOrder.KeptPlaylists to ListOrder.Added,
             ListOrder.Albums to ListOrder.Added,
             ListOrder.Artists to ListOrder.Added,
             ListOrder.OwnPlaylist to ListOrder.Own,

@@ -106,7 +106,7 @@ fun SleeveHead(title: String, detail: String?, artwork: Artwork, files: List<Fol
  * being found: they wait for them there.
  */
 @Composable
-fun SleeveActions(tracks: List<Track>, saved: Boolean?, onSave: (() -> Unit)?, follows: String? = null, keepKey: Boolean = true, third: (@Composable () -> Unit)? = null, last: (@Composable () -> Unit)? = null, ask: ((List<Track>) -> Unit) -> Unit = { it(tracks) }) {
+fun SleeveActions(tracks: List<Track>, saved: Boolean?, onSave: (() -> Unit)?, follows: String? = null, keepKey: Boolean = true, onKeep: (() -> Unit)? = null, third: (@Composable () -> Unit)? = null, last: (@Composable () -> Unit)? = null, ask: ((List<Track>) -> Unit) -> Unit = { it(tracks) }) {
     val actions = LocalActions.current
     val container = LocalContainer.current
     val marks = LocalSongMarks.current
@@ -133,6 +133,7 @@ fun SleeveActions(tracks: List<Track>, saved: Boolean?, onSave: (() -> Unit)?, f
                     }
                     else -> ask { songs ->
                         if (!allKept) container.downloads.keep(songs)
+                        onKeep?.invoke()
                         if (follows != null && songs.isNotEmpty()) {
                             container.keepSync.follow(follows, songs)
                             actions.keep.note("New songs will be kept on Wi-Fi")

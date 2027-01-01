@@ -140,13 +140,15 @@ fun LibraryScreen() {
     val artists = library.artists.collectAsStateWithLifecycle(emptyList())
     val kept = container.downloads.entries.collectAsStateWithLifecycle()
     val snapshots = container.snapshots.all.collectAsStateWithLifecycle()
+    val keptCollections = container.settings.keptCollections.collectAsStateWithLifecycle()
+    val keptLocalSongIds = rememberKeptLocalSongIds(if (shelf == Shelf.Kept) keptCollections.value else emptySet())
     val online = container.online.now.collectAsStateWithLifecycle()
     // The phone's own music (read only with the listener's permission) and the history: only while they show.
     val music = if (shelf == Shelf.Phone) rememberPhoneMusic() else null
     val days = if (shelf == Shelf.History) rememberDays() else null
     // Each shelf as the listener last ordered it; newest first until they choose.
     val playlistOrder = rememberOrdering("playlists", ListOrder.Playlists)
-    val keptOrder = rememberOrdering("kept", ListOrder.Songs)
+    val keptPlaylistsOrder = rememberOrdering("kept-playlists", ListOrder.KeptPlaylists)
     val likedOrder = rememberOrdering("liked", ListOrder.Songs)
     val phoneOrder = rememberOrdering("phone", ListOrder.PhoneSongs)
     val albumOrder = rememberOrdering("albums", ListOrder.Albums)
@@ -181,13 +183,23 @@ fun LibraryScreen() {
         listOf(likes) + (own + catalogue).distinctBy { it.folder.key }.inOrder(playlistOrder.order, OrderBy(name = { it.folder.title }, added = { it.added }, modified = { it.modified }))
     }
     val likedShown by rememberDerived(likedOrder) { liked.value.inOrder(likedOrder.order, OrderBy.Songs) }
-    val keptShown by rememberDerived(keptOrder) { kept.value.values.filter { it.status == Downloads.Status.Kept }.map { it.track }.inOrder(keptOrder.order, OrderBy.Songs) }
+    val keptShown by rememberDerived { kept.value.values.filter { it.status == Downloads.Status.Kept }.map { it.track } }
+    val keptFolders by rememberDerived(keptPlaylistsOrder) {
+        keptPlaylistGroups(
+            entries = kept.value,
+            snapshots = snapshots.value,
+            localPlaylists = playlists.value,
+            localSongIds = keptLocalSongIds.value,
+            keptCollections = keptCollections.value,
+        ).inKeptOrder(keptPlaylistsOrder.order).map { g ->
+            Shelved(g.preview, Route.KeptPlaylist(g.key), added = g.keptAt, modified = g.keptAt)
+        }
+    }
     val noneKept by rememberDerived { kept.value.isEmpty() }
     val coming by rememberDerived { kept.value.values.any { it.comingDown } }
     val albumsShown by rememberDerived(albumOrder) { albums.value.inOrder(albumOrder.order, OrderBy(name = { it.title }, artist = { a -> a.artists.joinToString { it.name } })) }
     val artistsShown by rememberDerived(artistOrder) { artists.value.inOrder(artistOrder.order, OrderBy(name = { it.name })) }
     val playLiked: (Int) -> Unit = { i -> actions.play(likedShown, i) }
-    val playKept: (Int) -> Unit = { i -> actions.play(keptShown, i) }
 
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize(), state = rememberPageListState(), contentPadding = PaddingValues(bottom = 0.dp)) {
@@ -250,8 +262,10 @@ fun LibraryScreen() {
                 }
                 Shelf.Kept -> {
                     val ready = keptShown
-                    if (noneKept) item { Notice("Nothing kept yet", "Hold a song and choose Keep on this phone, or keep a whole playlist from its page. Kept songs play without a connection.") }
-                    else {
+                    val shelved = keptFolders
+                    if (noneKept || (shelved.isEmpty() && !coming)) {
+                        item { Notice("Nothing kept yet", "Hold a song and choose Keep on this phone, or keep a whole playlist from its page. Kept songs play without a connection.") }
+                    } else {
                         if (coming) item(key = "coming") {
                             Box(Modifier.fillMaxWidth().padding(bottom = UnderKeys), contentAlignment = Alignment.Center) {
                                 val under = kept.value.values.filter { it.comingDown }
@@ -260,8 +274,12 @@ fun LibraryScreen() {
                         }
                         if (ready.isNotEmpty()) {
                             item(key = "play:kept") { PlayRow(ready, Modifier.padding(bottom = UnderKeys)) }
-                            item(key = "order:kept") { OrderKey(keptOrder, Modifier.padding(bottom = UnderKeys)) }
-                            sleeveTracks(ready, keyPrefix = "kept", onPlay = playKept)
+                        }
+                        if (shelved.size > 1) {
+                            item(key = "order:kept-playlists") { OrderKey(keptPlaylistsOrder, Modifier.padding(bottom = 6.dp)) }
+                        }
+                        items((shelved.size + 1) / 2, key = { "kept:${shelved[it * 2].folder.key}" }, contentType = { "folders" }) { row ->
+                            FolderPair(shelved[row * 2], shelved.getOrNull(row * 2 + 1))
                         }
                     }
                 }

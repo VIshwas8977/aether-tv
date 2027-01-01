@@ -518,6 +518,7 @@ private fun Screen(route: Route) {
         Route.Equaliser -> app.aether.ui.settings.EqualiserScreen()
         is Route.OnThisPhone -> app.aether.ui.library.OnThisPhoneScreen(route.path)
         Route.Kept -> app.aether.ui.library.KeptScreen()
+        is Route.KeptPlaylist -> app.aether.ui.library.KeptPlaylistScreen(route.playlist)
         is Route.OfflineAlbum -> app.aether.ui.library.OfflineAlbumScreen(route.album)
         is Route.MusicFolders -> app.aether.ui.settings.MusicFoldersScreen(route.path)
     }

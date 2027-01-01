@@ -142,6 +142,7 @@ class KeepSync(
         fun playlist(id: MediaId) = "$PLAYLIST$SEPARATOR$id"
         fun album(id: MediaId) = "$ALBUM$SEPARATOR$id"
         fun local(id: Long) = "$LOCAL$SEPARATOR$id"
+        fun localIdOf(key: String): Long? = key.takeIf { it.startsWith("$LOCAL$SEPARATOR") }?.substringAfter(SEPARATOR)?.toLongOrNull()
 
         /** Long enough after starting that the app has finished arriving. */
         private const val FirstLookMs = 20_000L

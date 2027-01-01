@@ -242,7 +242,7 @@ fun PlaylistScreen(id: MediaId) {
                     val files = preview?.files ?: remember(p.tracks.firstOrNull()?.id) { songs.take(3).map { FolderFile(it.title, it.artwork) } }
                     SleeveHead(preview?.title ?: p.playlist.title, preview?.detail ?: p.playlist.author ?: songCount(songs.size), preview?.artwork ?: p.playlist.artwork, files) {
                         // The listener's own, in their account: it can be kept here, in step with it.
-                        SleeveActions(songs, saved = saved, onSave = { scope.launch { container.library.save(p.playlist, !saved) } }, last = if (p.editable) ({ app.aether.ui.library.AdoptKey(p.playlist) }) else null)
+                        SleeveActions(songs, saved = saved, onSave = { scope.launch { container.library.save(p.playlist, !saved) } }, onKeep = { container.snapshots.keptFrom(id) }, last = if (p.editable) ({ app.aether.ui.library.AdoptKey(p.playlist) }) else null)
                     }
                 }
                 val n = staged.value
